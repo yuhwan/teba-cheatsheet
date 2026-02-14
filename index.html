@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>바이브 코딩 환경 설정 치트시트</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-black: #1a1a1a;
+            --c-dark: #2d2d2d;
+            --c-mid: #444;
+            --c-gray: #777;
+            --c-light: #bbb;
+            --c-silver: #d5d5d5;
+            --c-pale: #e8e8e8;
+            --c-snow: #f2f2f2;
+            --c-white: #ffffff;
+            --f-sans: 'Noto Sans KR', -apple-system, sans-serif;
+            --f-mono: 'JetBrains Mono', 'Courier New', monospace;
+            --mac-green: #33ff33;
+            --mac-bg: #1a1a1a;
+            --mac-bar: #2d2d2d;
+            --win-blue: #012456;
+            --win-bar: #013a6b;
+            --win-prompt: #eee;
+            --radius: 14px;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: var(--f-sans);
+            background: var(--c-snow);
+            color: var(--c-black);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ── Decorative background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(210,210,210,0.4), rgba(190,190,190,0.1));
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -300px;
+            left: -200px;
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 70% 70%, rgba(200,200,200,0.3), rgba(180,180,180,0.05));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Header ── */
+        .header {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 64px 24px 32px;
+        }
+        .header-label {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--c-gray);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: clamp(32px, 6vw, 56px);
+            font-weight: 900;
+            color: var(--c-black);
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 16px;
+        }
+        .header p {
+            font-size: 17px;
+            font-weight: 300;
+            color: var(--c-gray);
+            letter-spacing: 0.5px;
+        }
+
+        /* ── OS Toggle ── */
+        .toggle-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            padding: 16px 24px;
+            background: rgba(242, 242, 242, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--c-pale);
+        }
+        .toggle {
+            display: flex;
+            background: var(--c-white);
+            border-radius: 12px;
+            padding: 4px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--c-pale);
+        }
+        .toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 9px;
+            font-family: var(--f-sans);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            color: var(--c-gray);
+        }
+        .toggle-btn.active {
+            background: var(--c-black);
+            color: var(--c-white);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .toggle-btn:not(.active):hover {
+            background: var(--c-snow);
+            color: var(--c-dark);
+        }
+        .toggle-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        /* ── Main Container ── */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 32px 20px 80px;
+        }
+
+        /* ── Step Card ── */
+        .card {
+            background: var(--c-white);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            margin-bottom: 20px;
+            border: 1px solid var(--c-pale);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: cardIn 0.4s ease both;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.15s; }
+        .card:nth-child(4) { animation-delay: 0.2s; }
+        .card:nth-child(5) { animation-delay: 0.25s; }
+        .card:nth-child(6) { animation-delay: 0.3s; }
+        .card:nth-child(7) { animation-delay: 0.35s; }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--c-black);
+            color: var(--c-white);
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .step-number.tip {
+            background: none;
+            border: 2px solid var(--c-silver);
+            color: var(--c-gray);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .card h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--c-black);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .card-desc {
+            font-size: 15px;
+            color: var(--c-gray);
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+
+        /* ── Terminal Block (Mac) ── */
+        .terminal-mac {
+            background: var(--mac-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+            margin-bottom: 16px;
+        }
+        .terminal-mac .bar {
+            background: var(--mac-bar);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .terminal-mac .bar .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .terminal-mac .bar .dot.r { background: #ff5f57; }
+        .terminal-mac .bar .dot.y { background: #febc2e; }
+        .terminal-mac .bar .dot.g { background: #28c840; }
+        .terminal-mac .bar .title {
+            font-size: 12px;
+            color: #888;
+            margin-left: 8px;
+            font-family: var(--f-mono);
+        }
+        .terminal-mac .body {
+            padding: 20px 22px;
+        }
+        .terminal-mac code {
+            font-family: var(--f-mono);
+            font-size: 13.5px;
+            color: #ccc;
+            line-height: 2;
+            display: block;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .terminal-mac .prompt { color: var(--mac-green); }
+        .terminal-mac .comment { color: #666; }
+        .terminal-mac .output { color: #888; }
+
+        /* ── Terminal Block (Windows) ── */
+        .terminal-win {
+            background: var(--win-blue);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+            margin-bottom: 16px;
+        }
+        .terminal-win .bar {
+            background: var(--win-bar);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+        }
+        .terminal-win .bar .title {
+            font-size: 12px;
+            color: #ccc;
+            font-family: var(--f-mono);
+        }
+        .terminal-win .body {
+            padding: 20px 22px;
+        }
+        .terminal-win code {
+            font-family: var(--f-mono);
+            font-size: 13.5px;
+            color: #ccc;
+            line-height: 2;
+            display: block;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .terminal-win .prompt { color: var(--win-prompt); }
+        .terminal-win .comment { color: #6688aa; }
+        .terminal-win .output { color: #8899aa; }
+
+        /* ── Inline code ── */
+        .inline-code {
+            font-family: var(--f-mono);
+            font-size: 13px;
+            background: var(--c-snow);
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: 1px solid var(--c-pale);
+            color: var(--c-dark);
+        }
+
+        /* ── Command table ── */
+        .cmd-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+        }
+        .cmd-table tr {
+            border-bottom: 1px solid var(--c-pale);
+        }
+        .cmd-table tr:last-child {
+            border-bottom: none;
+        }
+        .cmd-table td {
+            padding: 10px 0;
+            vertical-align: top;
+        }
+        .cmd-table td:first-child {
+            font-family: var(--f-mono);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--c-black);
+            white-space: nowrap;
+            padding-right: 24px;
+            width: 1%;
+        }
+        .cmd-table td:last-child {
+            font-size: 14px;
+            color: var(--c-mid);
+        }
+
+        /* ── Callout ── */
+        .callout {
+            display: flex;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-top: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--c-mid);
+        }
+        .callout.warn {
+            background: #fff8f0;
+            border-left: 3px solid #e67e22;
+        }
+        .callout.info {
+            background: #f0f6ff;
+            border-left: 3px solid #3498db;
+        }
+        .callout.danger {
+            background: #fff3f3;
+            border-left: 3px solid #c0392b;
+        }
+        .callout-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+            line-height: 1.6;
+        }
+
+        /* ── Steps flow indicator ── */
+        .steps-flow {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+            background: var(--c-snow);
+            border-radius: 10px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--c-gray);
+            overflow-x: auto;
+        }
+        .steps-flow span {
+            white-space: nowrap;
+        }
+        .steps-flow .arrow {
+            color: var(--c-silver);
+            flex-shrink: 0;
+        }
+        .steps-flow .active-step {
+            color: var(--c-black);
+            font-weight: 700;
+        }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 13px;
+            color: var(--c-light);
+        }
+        .footer a {
+            color: var(--c-gray);
+            text-decoration: none;
+            border-bottom: 1px solid var(--c-silver);
+        }
+
+        /* ── Visibility toggle ── */
+        .os-mac, .os-win { display: none; }
+        body.show-mac .os-mac { display: block; }
+        body.show-win .os-win { display: block; }
+        body.show-mac .os-mac-flex { display: flex; }
+        body.show-win .os-win-flex { display: flex; }
+
+        /* ── Mobile ── */
+        @media (max-width: 600px) {
+            .header { padding: 48px 20px 24px; }
+            .header h1 { letter-spacing: -1px; }
+            .container { padding: 24px 16px 64px; }
+            .card { padding: 28px 22px; }
+            .card h2 { font-size: 20px; }
+            .toggle-btn { padding: 10px 20px; font-size: 14px; }
+            .terminal-mac .body,
+            .terminal-win .body { padding: 16px 14px; }
+            .terminal-mac code,
+            .terminal-win code { font-size: 12px; }
+            .cmd-table td:first-child { font-size: 12.5px; }
+        }
+    </style>
+</head>
+<body class="show-mac">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-label">Software Literacy #1</div>
+        <h1>바이브 코딩<br>환경 설정</h1>
+        <p>내 컴퓨터에 AI 개발 환경을 만들다</p>
+    </div>
+
+    <!-- OS Toggle -->
+    <div class="toggle-wrap">
+        <div class="toggle">
+            <button class="toggle-btn active" data-os="mac" onclick="switchOS('mac')">
+                <span class="toggle-icon">&#63743;</span> Mac
+            </button>
+            <button class="toggle-btn" data-os="win" onclick="switchOS('win')">
+                <span class="toggle-icon">&#9109;</span> Windows
+            </button>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="container">
+
+        <!-- ══ STEP 1: 터미널 열기 ══ -->
+        <div class="card">
+            <div class="step-number">1</div>
+            <h2>터미널 열기</h2>
+
+            <div class="os-mac">
+                <p class="card-desc">Spotlight로 터미널을 검색해서 실행합니다.</p>
+                <div class="steps-flow">
+                    <span class="active-step">&#8984; + Space</span>
+                    <span class="arrow">&#8594;</span>
+                    <span>터미널 검색</span>
+                    <span class="arrow">&#8594;</span>
+                    <span>Enter</span>
+                </div>
+            </div>
+
+            <div class="os-win">
+                <p class="card-desc">PowerShell을 관리자 권한으로 실행합니다.</p>
+                <div class="steps-flow">
+                    <span class="active-step">시작 메뉴</span>
+                    <span class="arrow">&#8594;</span>
+                    <span>PowerShell 검색</span>
+                    <span class="arrow">&#8594;</span>
+                    <span style="color:#c0392b; font-weight:700;">관리자 권한으로 실행</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ STEP 2: 기본 명령어 ══ -->
+        <div class="card">
+            <div class="step-number">2</div>
+            <h2>기본 명령어</h2>
+            <p class="card-desc">터미널에서 자주 쓰는 명령어를 익혀봅시다.</p>
+
+            <table class="cmd-table">
+                <tr><td>ls</td><td>현재 폴더의 파일 목록 보기</td></tr>
+                <tr><td>cd 폴더이름</td><td>해당 폴더로 이동</td></tr>
+                <tr><td>cd ..</td><td>상위 폴더로 이동</td></tr>
+                <tr><td>mkdir 폴더이름</td><td>새 폴더 만들기</td></tr>
+                <tr><td>pwd</td><td>지금 내가 어디에 있는지 확인</td></tr>
+                <tr><td>clear</td><td>화면 지우기 (길을 잃었을 때!)</td></tr>
+            </table>
+
+            <div class="os-mac">
+                <div class="terminal-mac">
+                    <div class="bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="title">Terminal</span>
+                    </div>
+                    <div class="body">
+                        <code><span class="prompt">~$</span> pwd
+<span class="output">/Users/yuhwan</span>
+<span class="prompt">~$</span> ls
+<span class="output">Desktop  Documents  Downloads  Music</span>
+<span class="prompt">~$</span> cd Desktop
+<span class="prompt">~/Desktop$</span> mkdir test
+<span class="prompt">~/Desktop$</span> cd ..
+<span class="prompt">~$</span> clear</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="os-win">
+                <div class="terminal-win">
+                    <div class="bar"><span class="title">Windows PowerShell</span></div>
+                    <div class="body">
+                        <code><span class="prompt">PS></span> pwd
+<span class="output">C:\Users\yuhwan</span>
+<span class="prompt">PS></span> ls
+<span class="output">Desktop  Documents  Downloads  Music</span>
+<span class="prompt">PS></span> cd Desktop
+<span class="prompt">PS></span> mkdir test
+<span class="prompt">PS></span> cd ..
+<span class="prompt">PS></span> clear</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ STEP 3: Git 설치하기 ══ -->
+        <div class="card">
+            <div class="step-number">3</div>
+            <h2>Git 설치하기</h2>
+            <p class="card-desc">내 파일의 변경 이력을 기록하는 도구</p>
+
+            <div class="os-mac">
+                <div class="terminal-mac">
+                    <div class="bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="title">Terminal</span>
+                    </div>
+                    <div class="body">
+                        <code><span class="comment"># 1) Homebrew 설치</span>
+<span class="prompt">~$</span> /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+<span class="comment"># 2) Git 설치</span>
+<span class="prompt">~$</span> brew install git
+
+<span class="comment"># 설치 확인</span>
+<span class="prompt">~$</span> git --version
+<span class="output">git version 2.47.1</span></code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="os-win">
+                <div class="terminal-win">
+                    <div class="bar"><span class="title">Windows PowerShell</span></div>
+                    <div class="body">
+                        <code><span class="comment"># Git 설치</span>
+<span class="prompt">PS></span> winget install --id Git.Git
+
+<span class="comment"># 설치 확인 (재시작 후)</span>
+<span class="prompt">PS></span> git --version
+<span class="output">git version 2.47.1.windows.1</span></code>
+                    </div>
+                </div>
+                <div class="callout danger">
+                    <span class="callout-icon">&#9888;</span>
+                    <div><strong>git --version이 안 되면?</strong><br>PowerShell을 껐다가 다시 열어보세요. Claude Code 실행에도 Git Bash가 필요합니다.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ STEP 4: Node.js 설치하기 ══ -->
+        <div class="card">
+            <div class="step-number">4</div>
+            <h2>Node.js 설치하기</h2>
+            <p class="card-desc">이후 강의에서 활용할 JavaScript 실행 환경</p>
+
+            <div class="os-mac">
+                <div class="terminal-mac">
+                    <div class="bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="title">Terminal</span>
+                    </div>
+                    <div class="body">
+                        <code><span class="prompt">~$</span> brew install node
+
+<span class="comment"># 설치 확인</span>
+<span class="prompt">~$</span> node --version
+<span class="output">v22.13.1</span>
+<span class="prompt">~$</span> npm --version
+<span class="output">10.9.2</span></code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="os-win">
+                <div class="terminal-win">
+                    <div class="bar"><span class="title">Windows PowerShell</span></div>
+                    <div class="body">
+                        <code><span class="prompt">PS></span> winget install OpenJS.NodeJS.LTS
+
+<span class="comment"># 설치 후 PowerShell 재시작!</span></code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ STEP 5 (Windows only): 실행 정책 설정 ══ -->
+        <div class="card os-win">
+            <div class="step-number">5</div>
+            <h2>Windows 실행 정책 설정</h2>
+            <p class="card-desc"><span class="inline-code">node --version</span>은 되는데 <span class="inline-code">npm --version</span>이 안 되면 이 설정이 필요합니다.</p>
+
+            <div class="terminal-win">
+                <div class="bar"><span class="title">Windows PowerShell</span></div>
+                <div class="body">
+                    <code><span class="prompt">PS></span> Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+<span class="comment"># 확인 메시지가 나오면 Y 입력</span>
+
+<span class="comment"># 설치 확인</span>
+<span class="prompt">PS></span> node --version
+<span class="output">v22.13.1</span>
+<span class="prompt">PS></span> npm --version
+<span class="output">10.9.2</span></code>
+                </div>
+            </div>
+
+            <div class="callout info">
+                <span class="callout-icon">&#8505;</span>
+                <div>현재 사용자에게만 적용되며, 최초 1회만 실행하면 영구 적용됩니다.</div>
+            </div>
+        </div>
+
+        <!-- ══ STEP 5/6: Claude Code 설치하기 ══ -->
+        <div class="card">
+            <div class="os-mac"><div class="step-number">5</div></div>
+            <div class="os-win"><div class="step-number">6</div></div>
+            <h2>Claude Code 설치하기</h2>
+            <p class="card-desc">터미널에서 AI와 대화하며 코드를 만드는 도구</p>
+
+            <div class="os-mac">
+                <div class="terminal-mac">
+                    <div class="bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="title">Terminal</span>
+                    </div>
+                    <div class="body">
+                        <code><span class="comment"># Claude Code 설치</span>
+<span class="prompt">~$</span> curl -fsSL https://claude.ai/install.sh | bash
+
+<span class="comment"># 실행</span>
+<span class="prompt">~$</span> claude</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="os-win">
+                <div class="terminal-win">
+                    <div class="bar"><span class="title">Windows PowerShell</span></div>
+                    <div class="body">
+                        <code><span class="comment"># Claude Code 설치</span>
+<span class="prompt">PS></span> irm https://claude.ai/install.ps1 | iex
+
+<span class="comment"># 실행</span>
+<span class="prompt">PS></span> claude</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout info">
+                <span class="callout-icon">&#8505;</span>
+                <div>처음 실행 시 브라우저에서 Anthropic 로그인이 필요합니다. <strong>claude.ai</strong>에서 계정을 만들 수 있습니다.</div>
+            </div>
+        </div>
+
+        <!-- ══ TIP ══ -->
+        <div class="card">
+            <div class="step-number tip">TIP</div>
+            <h2>폴더 이름이 한글일 때</h2>
+            <p class="card-desc">한글 폴더명을 직접 타이핑하면 오류가 날 수 있습니다. Tab 키를 활용하세요!</p>
+
+            <div class="os-mac">
+                <div class="terminal-mac">
+                    <div class="bar">
+                        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                        <span class="title">Terminal</span>
+                    </div>
+                    <div class="body">
+                        <code><span class="comment"># 앞 글자만 입력하고 Tab!</span>
+<span class="prompt">~$</span> cd 바<span style="color:#f0c75e;">[Tab]</span>
+<span class="prompt">~$</span> cd 바탕화면/  <span class="comment">← 자동완성!</span></code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="os-win">
+                <div class="terminal-win">
+                    <div class="bar"><span class="title">Windows PowerShell</span></div>
+                    <div class="body">
+                        <code><span class="comment"># 앞 글자만 입력하고 Tab!</span>
+<span class="prompt">PS></span> cd 바<span style="color:#f0c75e;">[Tab]</span>
+<span class="prompt">PS></span> cd 바탕화면\  <span class="comment">← 자동완성!</span></code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        테바 AI 클래스 &mdash; AI 시대, 비개발자가 알아야 할 모든 것
+    </div>
+
+    <script>
+        function switchOS(os) {
+            const body = document.body;
+            body.classList.remove('show-mac', 'show-win');
+            body.classList.add('show-' + os);
+
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.os === os);
+            });
+
+            // Re-trigger card animations
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.animation = 'none';
+                card.offsetHeight; // force reflow
+                card.style.animation = '';
+            });
+        }
+    </script>
+</body>
+</html>
